@@ -11,6 +11,9 @@ import {
 
 env.allowLocalModels = false;
 env.useBrowserCache = true; // model weights are cached by the browser Cache API after first visit
+// With COOP/COEP (see next.config.ts) the page is cross-origin isolated, so WASM can run multithreaded.
+const THREADS = self.crossOriginIsolated ? Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)) : 1;
+if (env.backends?.onnx?.wasm) env.backends.onnx.wasm.numThreads = THREADS;
 
 const MODEL_ID = "Xenova/clip-vit-base-patch32";
 const SHORT_EDGE = 224; // CLIP input; we pre-shrink big photos before the processor
@@ -65,7 +68,7 @@ async function loadModels(pref) {
     dtype = "q8";
     await load(device, dtype);
   }
-  return { device, dtype, ms: performance.now() - t0 };
+  return { device, dtype, threads: device === "wasm" ? THREADS : undefined, ms: performance.now() - t0 };
 }
 
 function rows(tensor) {

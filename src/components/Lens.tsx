@@ -47,7 +47,7 @@ export default function Lens() {
 
   const [phase, setPhase] = useState<Phase>("boot");
   const [error, setError] = useState<string | null>(null);
-  const [device, setDevice] = useState<{ device: Device; dtype: string; ms: number } | null>(null);
+  const [device, setDevice] = useState<{ device: Device; dtype: string; ms: number; threads?: number } | null>(null);
   const [dl, setDl] = useState<Record<string, LoadProgress>>({});
   const [items, setItems] = useState<Map<string, Item>>(new Map());
   const [stats, setStats] = useState<IndexStats | null>(null);
@@ -459,7 +459,7 @@ export default function Lens() {
             ) : (
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
                 <Stat label="Photos indexed" value={all.length.toString()} />
-                <Stat label="Backend" value={`${device?.device === "webgpu" ? "WebGPU" : "WASM"} · ${device?.dtype}`} />
+                <Stat label="Backend" value={`${device?.device === "webgpu" ? "WebGPU" : `WASM×${device?.threads ?? 1}`} · ${device?.dtype}`} />
                 <Stat label="Model ready in" value={device ? `${(device.ms / 1000).toFixed(1)} s` : "–"} />
                 {stats && <Stat label={phase === "indexing" ? "Indexing" : "Last index run"} value={`${stats.ips.toFixed(1)} img/s`} hint={`model only: ${stats.inferIps.toFixed(1)} img/s`} />}
                 {latency && <Stat label="Last query" value={`${(latency.embedMs + latency.searchMs).toFixed(0)} ms`} hint={`embed ${latency.embedMs.toFixed(0)} + search ${latency.searchMs.toFixed(2)} ms`} />}

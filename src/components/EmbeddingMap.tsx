@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -129,10 +129,38 @@ export default function EmbeddingMap({ points, method, onMethod, onPick, busy, p
     return best;
   };
 
-  const local = (e: React.PointerEvent | React.WheelEvent) => {
+  const local = (e: { clientX: number; clientY: number }) => {
     const r = canvas.current!.getBoundingClientRect();
     return { mx: e.clientX - r.left, my: e.clientY - r.top };
   };
+
+  const zoomAt = (mx: number, my: number, factor: number) => {
+    const v = view.current;
+    const ns = Math.min(8, Math.max(0.5, v.scale * factor));
+    const k = ns / v.scale;
+    v.tx = mx - size.w / 2 - (mx - size.w / 2 - v.tx) * k;
+    v.ty = my - size.h / 2 - (my - size.h / 2 - v.ty) * k;
+    v.scale = ns;
+    setTick((t) => t + 1);
+  };
+
+  // ctrl/⌘ + wheel (and trackpad pinch) zooms; a plain wheel keeps scrolling the page.
+  const zoomRef = useRef(zoomAt);
+  useEffect(() => {
+    zoomRef.current = zoomAt;
+  });
+  useEffect(() => {
+    const c = canvas.current;
+    if (!c) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const r = c.getBoundingClientRect();
+      zoomRef.current(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.004));
+    };
+    c.addEventListener("wheel", onWheel, { passive: false });
+    return () => c.removeEventListener("wheel", onWheel);
+  }, []);
 
   const legend = Array.from(new Set(points.map((p) => p.tag).filter(Boolean))) as string[];
 
@@ -142,12 +170,12 @@ export default function EmbeddingMap({ points, method, onMethod, onPick, busy, p
         <div>
           <h3 className="text-sm font-semibold text-zinc-100">Embedding map</h3>
           <p className="text-xs text-zinc-400">
-            Every photo placed by its 512â€‘d CLIP vector, squashed to 2D. Similar photos land together.
+            Every photo placed by its 512‑d CLIP vector, squashed to 2D. Similar photos land together.
             {hasQuery && " Brighter + bigger = closer to your query."}
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs">
-          {busy ? <span className="text-zinc-400">projectingâ€¦</span> : projectMs !== undefined && <span className="text-zinc-500">{projectMs.toFixed(0)} ms</span>}
+          {busy ? <span className="text-zinc-400">projecting…</span> : projectMs !== undefined && <span className="text-zinc-500">{projectMs.toFixed(0)} ms</span>}
           <div className="flex rounded-lg border border-white/10 p-0.5">
             {(["umap", "pca"] as const).map((m) => (
               <button
@@ -203,18 +231,11 @@ export default function EmbeddingMap({ points, method, onMethod, onPick, busy, p
             }
           }}
           onPointerLeave={() => setHover(null)}
-          onWheel={(e) => {
-            const { mx, my } = local(e);
-            const v = view.current;
-            const f = Math.exp(-e.deltaY * 0.0015);
-            const ns = Math.min(8, Math.max(0.5, v.scale * f));
-            const k = ns / v.scale;
-            v.tx = mx - size.w / 2 - (mx - size.w / 2 - v.tx) * k;
-            v.ty = my - size.h / 2 - (my - size.h / 2 - v.ty) * k;
-            v.scale = ns;
-            setTick((t) => t + 1);
-          }}
         />
+        <div className="absolute right-2 top-2 flex flex-col overflow-hidden rounded-lg border border-white/10 bg-zinc-900/80 text-zinc-200">
+          <button aria-label="Zoom in" onClick={() => zoomAt(size.w / 2, size.h / 2, 1.4)} className="px-2.5 py-1 hover:bg-white/10">+</button>
+          <button aria-label="Zoom out" onClick={() => zoomAt(size.w / 2, size.h / 2, 1 / 1.4)} className="border-t border-white/10 px-2.5 py-1 hover:bg-white/10">−</button>
+        </div>
         {hover && (
           <div
             className="pointer-events-none absolute z-10 w-44 overflow-hidden rounded-lg border border-white/15 bg-zinc-900 shadow-2xl"
@@ -228,7 +249,7 @@ export default function EmbeddingMap({ points, method, onMethod, onPick, busy, p
             </div>
           </div>
         )}
-        <div className="pointer-events-none absolute bottom-2 left-2 text-[11px] text-zinc-500">scroll to zoom Â· drag to pan Â· click a photo to find similar</div>
+        <div className="pointer-events-none absolute bottom-2 left-2 text-[11px] text-zinc-500">ctrl + scroll or +/− to zoom · drag to pan · click a photo to find similar</div>
       </div>
       {legend.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1">

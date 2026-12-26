@@ -21,7 +21,7 @@ export class ClipClient {
   private pending = new Map<number, Pending>();
   private seq = 0;
   private onProgress?: (p: LoadProgress) => void;
-  private readyPromise?: Promise<{ device: Device; dtype: string; ms: number }>;
+  private readyPromise?: Promise<{ device: Device; dtype: string; ms: number; threads?: number }>;
 
   constructor() {
     this.worker = new Worker("/clip-worker.js", { type: "module" });
