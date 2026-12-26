@@ -1,4 +1,4 @@
-// Lens CLIP worker — runs entirely in the browser, off the main thread.
+// Lens CLIP worker: runs entirely in the browser, off the main thread.
 // Loads transformers.js from a CDN so the app ships no heavy ML deps in its bundle.
 import {
   env,
@@ -90,6 +90,8 @@ function rows(tensor) {
 }
 
 async function embedTexts(texts) {
+  // Padding every query to CLIP's 77-token context was measured and gave no steady-state win,
+  // so batches are padded only to their longest member.
   const inputs = tokenizer(texts, { padding: true, truncation: true });
   const { text_embeds } = await textModel(inputs);
   return rows(text_embeds);

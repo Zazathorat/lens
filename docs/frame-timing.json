@@ -1,0 +1,60 @@
+{
+  "backend": "WebGPU",
+  "typingFps": {
+    "frames": 464,
+    "avgFps": 110,
+    "p95ms": 16,
+    "maxMs": 78.8,
+    "over33ms": 5
+  },
+  "reshuffleFps": {
+    "frames": 373,
+    "avgFps": 111.5,
+    "p95ms": 15.8,
+    "maxMs": 54.4,
+    "over33ms": 2
+  },
+  "lightboxFps": {
+    "frames": 88,
+    "avgFps": 69.7,
+    "p95ms": 23.3,
+    "maxMs": 55.2,
+    "over33ms": 1
+  },
+  "longTasksSoFar": [
+    55
+  ],
+  "firstQueryMs": "120",
+  "bench": {
+    "textEmbedP50": 566.984999999404,
+    "searchP50": 0.13499999977648258,
+    "search10kP50": 9.855000000447035,
+    "n": 56,
+    "device": {
+      "type": "ready",
+      "device": "webgpu",
+      "dtype": "fp16",
+      "ms": 6705.839999999851
+    },
+    "stats": null
+  },
+  "mapZoomFps": {
+    "frames": 397,
+    "avgFps": 122.5,
+    "p95ms": 8.5,
+    "maxMs": 23.2,
+    "over33ms": 0
+  },
+  "mapPanFps": {
+    "frames": 253,
+    "avgFps": 125.3,
+    "p95ms": 8.4,
+    "maxMs": 16.1,
+    "over33ms": 0
+  },
+  "reducedMotion": {
+    "auroraAnimation": "none",
+    "shimmerAnimation": "none"
+  },
+  "mobileOverflowX": false
+}

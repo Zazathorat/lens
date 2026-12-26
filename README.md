@@ -11,6 +11,8 @@ Drop in a folder of photos, then type *“a dog on the grass”* or *“palm tre
 ![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss&logoColor=white)
+![Motion](https://img.shields.io/badge/Motion-springs-fff?logo=framer&logoColor=black)
+![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-components-111)
 ![transformers.js](https://img.shields.io/badge/🤗_transformers.js-4.3-ffcc4d)
 ![WebGPU](https://img.shields.io/badge/WebGPU-fp16-6d28d9)
 ![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-Web-005ced?logo=onnx&logoColor=white)
@@ -20,11 +22,15 @@ Drop in a folder of photos, then type *“a dog on the grass”* or *“palm tre
 
 </div>
 
-## Screenshots
+## Demo
 
-| Text search with ranked cosine scores | Embedding map (UMAP), clusters form on their own |
+![Typing a query reshuffles the masonry gallery with spring animations; the lightbox zooms out of a card](docs/demo.gif)
+
+| Search as you type, with glowing similarity scores | Embedding map (UMAP): clusters form on their own |
 | --- | --- |
 | ![Search results for "palm trees on a beach"](docs/search.jpg) | ![2D UMAP embedding map](docs/map.jpg) |
+| **Spring-zoom lightbox with zero-shot tag confidence** | **Mobile (390 px)** |
+| ![Lightbox](docs/lightbox.jpg) | <img src="docs/mobile.jpg" alt="Mobile layout" width="300"> |
 
 ## Features
 
@@ -36,6 +42,17 @@ Drop in a folder of photos, then type *“a dog on the grass”* or *“palm tre
 - **Instant demo.** 56 Unsplash-licensed photos ship with the app, so visitors can try it right away.
 - **Persistent and private.** Embeddings and thumbnails live in IndexedDB on your machine; reloads restore the library in 3–5 s without re-embedding.
 - **Works without WebGPU.** Falls back to multithreaded WASM (cross-origin isolated with COOP/COEP) automatically.
+
+### Design and motion
+
+- **Motion everywhere, on springs.** Built with [Motion](https://motion.dev). The headline springs in word by word, sections stagger in, buttons lift on hover and squish on press, and stat numbers count up.
+- **Masonry that reshuffles as you type.** A shortest-column masonry layout with absolutely positioned cards, so each result springs to its new slot when the ranking changes. Only transforms are animated.
+- **Glowing similarity badges.** Colour and glow scale with relative score; the #1 result pulses.
+- **Spring-zoom lightbox** that grows out of the clicked card, with keyboard navigation (← → Esc) and animated tag-confidence bars.
+- **Smooth embedding map.** A single `requestAnimationFrame` loop eases zoom and pan and glides points when you switch UMAP ↔ PCA. It sleeps when nothing moves.
+- **Premium dark theme.** Glassmorphism cards, a drifting aurora background (transform-only), shadcn/ui primitives, Geist plus *Instrument Serif* display type, toasts (sonner), and confetti when your own photos finish indexing.
+- **Polished states.** Skeleton masonry with a shimmer, a model-download card with progress, a floating indexing pill with live img/s, and empty and error states with recovery actions.
+- **Accessible motion.** `prefers-reduced-motion` disables the aurora, shimmer, confetti and spring transitions (`MotionConfig reducedMotion="user"`). Verified in an emulated reduced-motion browser.
 
 ## How it works
 
@@ -95,6 +112,20 @@ Measured on the production build in Chrome 156 on Windows 11, with an NVIDIA RTX
 
 Try `?device=wasm` to force the CPU path.
 
+### Animation frame times (measured)
+
+Recorded with a `requestAnimationFrame` probe while a puppeteer script drove the production build in Chrome 156 on the same machine (raw data in [`docs/frame-timing.json`](docs/frame-timing.json)):
+
+| Interaction | Avg fps | p95 frame time | Frames > 33 ms |
+| --- | --- | --- | --- |
+| Typing a query (results reshuffle live) | 110 | 16.0 ms | 5 of 464 |
+| Switching queries (30 cards spring to new slots) | 112 | 15.8 ms | 2 of 373 |
+| Opening the lightbox | 70 | 23.3 ms | 1 of 88 |
+| Map zoom (eased) | 123 | 8.5 ms | 0 |
+| Map pan | 125 | 8.4 ms | 0 |
+
+Two changes got here: memoising the masonry, so keystrokes don't re-render 56 cards, and dropping a stacked double `backdrop-filter` from the lightbox. Before them, the slowest frame while typing was 388 ms; after, it was 79 ms. Throughout these runs there was at most one main-thread long task over 50 ms per run.
+
 ## Run locally
 
 ```bash
@@ -119,8 +150,11 @@ src/lib/vector.ts            VectorIndex, cosine, heap top-k, softmax, PCA (depe
 src/lib/clip-client.ts       Promise wrapper around the worker
 src/lib/db.ts                IndexedDB cache for vectors + thumbnails
 src/lib/labels.ts            zero-shot label vocabulary + example queries
-src/components/Lens.tsx      app: indexing pipeline, search, tags, benchmark
-src/components/EmbeddingMap.tsx  canvas map with pan/zoom/hover/click
+src/components/Lens.tsx      app: indexing pipeline, search, tags, benchmark, page layout
+src/components/Gallery.tsx   spring masonry, glowing score badges, lightbox, skeletons
+src/components/EmbeddingMap.tsx  canvas map: rAF-eased pan/zoom, gliding points, hover previews
+src/components/motion-kit.tsx    shared springs, Bouncy button, Reveal, CountUp, SplitWords
+src/components/ui/           shadcn/ui primitives (button, badge, skeleton, sonner, tooltip)
 tests/vector.test.ts         unit tests
 ```
 
