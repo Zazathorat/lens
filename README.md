@@ -4,7 +4,7 @@
 
 **Search your photos by meaning, not filenames. 100% in the browser.**
 
-### [▶ Live demo: LIVE_URL](LIVE_URL)
+### [▶ Live demo: lens-search-dun.vercel.app](https://lens-search-dun.vercel.app)
 
 Drop in a folder of photos, then type *“a dog on the grass”* or *“palm trees on a beach”*, search with a reference image, or explore an interactive map of your library. CLIP runs on your GPU via WebGPU. No server, no API keys, and **your photos never leave your device.**
 

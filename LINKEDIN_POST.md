@@ -22,7 +22,7 @@ And the part I care about most: 🔒 your photos never leave your device. No ser
 
 Biggest lesson: at personal-library scale, a well-laid-out Float32Array and a dot product beat reaching for a vector DB. Measure before you add infrastructure.
 
-🔗 Live demo: LIVE_URL
+🔗 Live demo: https://lens-search-dun.vercel.app
 💻 Code: https://github.com/Zazathorat/lens
 
 I'm looking for software engineering / ML engineering internships. If your team works on applied ML, search or web performance, I'd love to connect!
