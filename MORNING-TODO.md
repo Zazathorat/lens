@@ -1,36 +1,20 @@
 # Morning TODO (Lens)
 
-Everything is built, tested, measured and committed **locally** in `C:\Users\sangs\projects\lens`.
-One step needs you, and then the rest can finish.
+Done:
 
-## 1. Approve the GitHub push (only you can do this)
+- Repo: https://github.com/Zazathorat/lens (public)
+- Live: https://lens-search-dun.vercel.app (Vercel project `lens-search`, team lone-spartan; every push to `main` deploys to production)
+- Checked on the live site from a fresh Chrome profile: CLIP loaded on WebGPU, all 56 demo photos indexed, search and benchmark ran.
 
-Creating the public repo was refused twice by Claude Code's auto-mode permission check
-("Sensitive Information Leakage"). The approval for a public repo came through the coordinating
-session, not from you directly in the Lens session, so it was not retried and not worked around.
-For the same reason nothing was uploaded to Vercel directly: that would publish the same source
-by another route.
+Left for you:
 
-Pick one:
+- [ ] Open the live site once on your phone. The first visit downloads about 300 MB of model weights on WebGPU; after that they're cached.
+- [ ] Paste the post from `LINKEDIN_POST.md` into LinkedIn. It was not posted for you.
 
-- **Tell the Lens session "yes, push it"** in its chat. It will create the repo, connect Vercel
-  (team lone-spartan) so pushes auto-deploy, verify the live URL in the browser, and replace
-  `LIVE_URL` in `README.md` and `LINKEDIN_POST.md`.
-- **Or push it yourself**, then ask the Lens session to do the Vercel part:
+Choices made for you overnight (change them if you disagree):
 
-  ```powershell
-  cd C:\Users\sangs\projects\lens; gh repo create lens --public --source . --push
-  ```
-
-## 2. After it's live
-
-- [ ] `LIVE_URL` is replaced in README.md and LINKEDIN_POST.md (the session does this)
-- [ ] Open the live site once on your phone (first visit downloads ~300 MB of model weights on WebGPU)
-- [ ] Paste the post from LINKEDIN_POST.md (not posted for you)
-
-## Choices made for you overnight (change if you disagree)
-
-- Demo photos are 56 Unsplash-licensed images via Lorem Picsum, credited per photo.
-- Dark-only theme; display font is Instrument Serif, body Geist.
-- Confetti fires only when *your own* photos finish indexing, never for the demo set.
+- Vercel project name is `lens-search`, because `lens` was taken on vercel.app.
+- The 56 demo photos are Unsplash-licensed, via Lorem Picsum, and credited per photo.
+- Dark-only theme. Display font is Instrument Serif; body font is Geist.
+- Confetti fires only when your own photos finish indexing, never for the demo set.
 - MIT license, copyright "Zazathorat".
